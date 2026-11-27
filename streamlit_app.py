@@ -62,3 +62,16 @@ if uploaded_file:
                 finally:
                     if os.path.exists(temp_path):
                         os.remove(temp_path)
+st.markdown("---")
+st.markdown(
+    """
+<div style="text-align: center; padding: 20px;">
+    <p>Made by bruzz-bruzz</p>
+    <div style="display: flex; justify-content: center; gap: 20px;">
+        <a href="https://github.com/bruzz-bruzz" target="_blank">GitHub Profile</a>
+        <a href="https://github.com/bruzz-bruzz/mediscan" target="_blank">GitHub Repository</a>
+    </div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
