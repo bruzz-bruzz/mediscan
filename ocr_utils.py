@@ -4,18 +4,23 @@ import numpy as np
 from PIL import Image
 import traceback
 import os
+import streamlit as st
 
 _reader = None
 
 def get_reader():
     global _reader
     if _reader is None:
-        # Lowering parameters to use less memory
-        _reader = easyocr.Reader(['en'], gpu=False, model_storage_directory='/tmp/easyocr')
+        try:
+            print("Initializing EasyOCR reader...")
+            _reader = easyocr.Reader(['en'], gpu=False, model_storage_directory='/tmp/easyocr')
+            print("EasyOCR reader initialized.")
+        except Exception as e:
+            print(f"FAILED to initialize EasyOCR: {e}")
+            raise e
     return _reader
 
 def preprocess_for_easyocr(pil_image: Image.Image) -> np.ndarray:
-    # Resize to a smaller, more manageable size
     max_dim = 800
     w, h = pil_image.size
     if max(w, h) > max_dim:
@@ -52,15 +57,13 @@ def perform_ocr(image_file):
     try:
         raw_image = Image.open(image_file)
         processed_image = preprocess_for_easyocr(raw_image)
-        
         reader = get_reader()
-        # Minimalist OCR call
         results = reader.readtext(
             processed_image,
             detail=1,
             paragraph=False,
-            beamWidth=5 # Reduced memory
+            beamWidth=5
         )
         return reconstruct_lines(results, y_tolerance=20, min_conf=0.25)
     except Exception as e:
-        return f"Error performing OCR: {str(e)}\n{traceback.format_exc()}"
+        return f"Error: {str(e)}\n{traceback.format_exc()}"

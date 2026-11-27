@@ -1,4 +1,4 @@
-import streamlit as st
+﻿import streamlit as st
 from ocr_utils import perform_ocr
 from AI import AI
 import os
@@ -15,7 +15,7 @@ uploaded_file = st.file_uploader("Upload prescription image", type=['png', 'jpg'
 
 if uploaded_file:
     st.image(uploaded_file, caption="Uploaded Prescription", use_container_width=True)
-    
+
     if st.button("Scan and Translate"):
         if not GEMINI_API_KEY:
             st.error("Configuration Error: Please set the GEMINI_API_KEY in your Streamlit secrets.")
@@ -25,26 +25,26 @@ if uploaded_file:
                 try:
                     with open(temp_path, "wb") as f:
                         f.write(uploaded_file.getbuffer())
-                    
+
                     extracted_text = perform_ocr(temp_path)
-                    
+
                     if "Error" in extracted_text:
                         st.error(f"OCR failed: {extracted_text}")
                     else:
                         st.subheader("Extracted Text:")
                         st.text(extracted_text)
-                        
+
                         if not extracted_text.strip():
                             st.warning("No text was detected in the image. Please try a clearer photo.")
                         else:
                             st.subheader("Simplified Instructions:")
                             ai = AI(GEMINI_API_KEY)
-                            
+
                             response_container = st.empty()
                             full_response = ""
-                            
+
                             stream = ai.simplify_text_stream(extracted_text)
-                            
+
                             for chunk in stream:
                                 if chunk.startswith("ERROR_API_FAILURE:"):
                                     st.error(f"AI API Error: {chunk.replace('ERROR_API_FAILURE:', '').strip()}")
@@ -52,19 +52,18 @@ if uploaded_file:
                                     break
                                 full_response += chunk
                                 response_container.markdown(full_response + "▌")
-                            
+
                             if full_response:
                                 response_container.markdown(full_response)
-                
+
                 except Exception as e:
                     st.error(f"An unexpected error occurred: {str(e)}")
-                
+
                 finally:
                     if os.path.exists(temp_path):
                         os.remove(temp_path)
 st.markdown("---")
-st.markdown(
-    """
+st.markdown("""
 <div style="text-align: center; padding: 20px;">
     <p>Made by bruzz-bruzz</p>
     <div style="display: flex; justify-content: center; gap: 20px;">
@@ -72,6 +71,4 @@ st.markdown(
         <a href="https://github.com/bruzz-bruzz/mediscan" target="_blank">GitHub Repository</a>
     </div>
 </div>
-""",
-    unsafe_allow_html=True,
-)
+""", unsafe_allow_html=True)
