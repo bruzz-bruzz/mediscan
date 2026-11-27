@@ -1,6 +1,6 @@
 streamlit
 easyocr
-opencv-python==0a0.0.0
+opencv-python-headless
 numpy
 pillow
 google-genai
