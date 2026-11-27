@@ -33,7 +33,7 @@ Health literacy is a massive, universally understood problem. Millions of people
     ```text
     streamlit
     easyocr
-    google-generativeai
+    google-genai
     opencv-python-headless
     ```
     Then run:
@@ -63,3 +63,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ---
 *Built during a hackathon to solve real-world problems through accessible technology.*
+
